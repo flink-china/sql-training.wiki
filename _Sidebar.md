@@ -1,10 +1,10 @@
-[Welcome](home) 
-* [Setting up the Training Environment](Setting-up-the-Training-Environment)
+[欢迎](首页) 
+* [安装配置培训环境](安装配置培训环境)
 ----
-Sessions
+课程
 
-1. [Introduction to SQL on Flink](Introduction-to-SQL-on-Flink)
-2. [Querying Dynamic Tables with SQL](Querying-Dynamic-Tables-with-SQL)
-3. [Joining Dynamic Tables](Joining-Dynamic-Tables)
-4. [Pattern Matching with MATCH_RECOGNIZE](Pattern-Matching-with-MATCH_RECOGNIZE)
-5. [Ecosystem & Writing to External Tables](Ecosystem-and-Writing-to-External-Tables)
+1. [Flink SQL 介绍](Flink SQL 介绍)
+2. [使用 SQL 查询动态表](使用 SQL 查询动态表)
+3. [Join 动态表](Join 动态表)
+4. [使用 MATCH_RECOGNIZE 模式匹配](使用 MATCH_RECOGNIZE 模式匹配)
+5. [生态与写入外部表](生态与写入外部表)
