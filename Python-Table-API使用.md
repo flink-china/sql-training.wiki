@@ -16,9 +16,28 @@
 
 * [Build PyFlink](https://ci.apache.org/projects/flink/flink-docs-master/flinkDev/building.html) - 如何生成PyFlink安装包，并安装到本机
 
+
+# 练习
+
+## 流程串通
+
+执行`sql-traning/pyflink/examples/from_kafka_to_kafka.py`，并查看输出是否符合预期。
+```
+docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TempResults --from-beginning
+```
+
 # 常用命令
 查看kafka数据
 
-```
-docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
-```
+
+
+# 环境
+
+## 依赖软件
+1. Pycharm
+2. Python3 (注：需要3.5及以上版本)
+3. Pip
+
+## 环境构建
+
+
