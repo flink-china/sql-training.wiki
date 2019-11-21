@@ -1,38 +1,38 @@
-This session discusses how to write SQL queries that detect patterns in streaming data.
+本节讨论在流数据中如何写SQL查询来做模式匹配。
 
-Specifically, you will learn about
+你将会掌握如下知识点：
 
-* The `MATCH_RECOGNIZE` clause defined in SQL:2016
-* Supported semantics and limitations of Flink's implementation
-* Examples of how to perform pattern matching on append tables
+* 在SQL:2016中定义的 `MATCH_RECOGNIZE` 语法；
+* Flink中支持的语义及限制；
+* 如何在Append表中实现模式匹配。
 
 # Slides
 
 * [Pattern Matching with MATCH_RECOGNIZE](https://github.com/ververica/sql-training/blob/master/slides/sql-training-04-pattern-matching.pdf)
 
-# Hands-On Exercise
+# 上机练习
 
-This exercises will teach you how to detect a pattern in data streams and to perform a computation on the matching set of rows.
+这个练习将教您如何在数据流中使用模式匹配，以及如何在匹配的行集合中做相关计算。
 
-### Compute the Ride Duration
+### 计算行程的耗时
 
-In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to look for the pattern of a start event and end event based on the ride id. 
+在这个练习中，我们想计算每一次行程的耗时时长，即行程结束时间减去行程开始时间，单位为分钟。这意味着，我们需要基于rideId来做一个开始事件和结束事件的模式查询。
 
-**Note:** This is exactly the same exercise as in the [join exercises](../wiki/Joining-Dynamic-Tables#compute-the-ride-duration), but this time we want to solve it with `MATCH_RECOGNIZE`.
+**注意:** 这个练习跟[join练习](../wiki/Joining-Dynamic-Tables#compute-the-ride-duration)一摸一样，但是我们想通过使用 `MATCH_RECOGNIZE` 来解决这个问题。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* We are looking for a pattern per `rideId`.
-* The pattern consists of two types of events a start event followed by an end event.
-* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+* 找到每个 `rideId` 固定模式
+* 这个模式由两类事件组成：一个开始事件和一个结束事件；
+* 使用提供的 `timeDiff` 函数来返回两个时间戳的间隔，单位毫秒。
 
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出结果如下:
 
 ```
 rideId        durationMin
@@ -51,7 +51,7 @@ rideId        durationMin
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
