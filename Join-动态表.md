@@ -1,39 +1,41 @@
-Flink SQL supports three common ways to join streaming data:
+Flink SQL 支持三种常用的方法来 JOIN 流数据：
 
-* Regular (Fully-Materializing) Joins
-* Time-Windowed Joins
-* Temporal Table Joins
+* 普通Join；
+* 时间窗口的JOIN；
+* 临时表JOIN；
 
-This session shows you when and how to use the different types of joins.
+本课程将向您介绍如何使用这三种不同类型的Join。
 
 # Slides
 
 * [Joining Dynamic Tables](https://github.com/ververica/sql-training/blob/master/slides/sql-training-03-joining-dynamic-tables.pdf)
 
-# Hands-On Exercises
+# 上机练习
 
-## Time-Windowed Joins
+## 时间窗口JOIN
 
-A [time-windowed join](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#time-windowed-joins) is a join with a temporal join window predicate. The window predicate defines for two records of both input tables how much their timestamps may be apart from each other to qualify for the join.
+[时间窗口JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#time-windowed-joins)是一个带临时窗口谓词的JOIN操作，这个窗口谓词要求两个输入表的两个记录的时间戳小于给定时间间隔。
 
-Due to the temporal relationship of the input tables, the join operator does not need to maintain any of the input tables completely in state. Instead, only the relevant tail of the stream is kept in state.
+因为多个输入表之间的临时关联属性，这个JOIN操作不需要完整的维护任何一个表的状态信息，实际上，只需要维护数据流尾部的一段状态。
 
-### Average Tip per Hour of Day
+### 计算一天中平均每小时收到的小费金额
 
-Compute the average tip per hour of day.
+计算一天内平均每小时收到的小费金额
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* The tip paid for a ride is contained in the `Fares` table.
-* The payment event is expected to happen at most 5 minutes before the trip ends. Hence, the `payTime` timestamp of a `Fares` record is at most 5 minutes earlier and not later than the `rideTime` of the corresponding ride's end event.
-* Use the built-in `HOUR` function to extract the hour of a timestamp. 
+
+* 一次行程收到的小费金额存放在 `Fares` 表中。
+* 支付行为期望在行程结束前5每分钟内完成。因此，`Fares` 表中一条记录的支付时间戳 `payTime` 肯定不小于行程结束时间戳 `rideTime`，同时最多比行程结束时间戳 `rideTime` 早5分钟。 
+* 请使用内置的 `HOUR` 函数来提取时间戳的整点数值。
+
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出数据类似如下:
 
 ```
            hourOfDay                    avgTip
@@ -46,7 +48,7 @@ The output should look similar to:
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
@@ -64,30 +66,30 @@ GROUP BY
   HOUR(r.rideTime);
 ```
 
-The query joins ride end events of the `Rides` table with payment events of the `Fares` table on the `rideId` key and their timestamps. The window join condition joins a payment and a ride event if the `payTime` attribute is at most 5 minutes earlier than the `rideTime` attribute. After both tables are joined, the query groups by the hour of day (computed with the `HOUR` function) and computes the average tip.
+这个查询通过`rideId`字段和时间戳两个字段连接了 `Rides`表的行程结束事件集和 `Fares`表的支付事件。窗口连接条件JOIN一次支付操作和一次行程事件，前提是 `payTime` 属性最多比 `rideTime` 属性早5分钟。在两个表JOIN之后，这个查询按照一天中的整点做分组（通过 `HOUR` 函数来计算），并计算每个组内的平均小费金额。
 
 ----
 </details>
 
-### Compute the Ride Duration
+### 计算行程时长
 
-In this exercise we want to compute the duration of every taxi ride, i.e., the time between its start and end event, in minutes. This means that we need to join start event and end event based on the ride id. 
+在这个练习中，我们想计算每一次出租车行程的耗时，既行程开始事件和结束事件的时间差，单位为分钟。这意味着我们需要基于行程的 `rideId` 来连接开始事件和结束事件。
 
-We are only interested in rides that start and end in New York City and take less than two hours. 
+这里，我们只须关注发生在纽约市，且行程开始和结束事件发生在最近2小时纽约市的行程。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* Filter the `Rides` table to separate start and end events.
-* Use a time-windowed join to associate the start and end events of a ride. Only join an end event if it arrives within 2 hours after a start event has arrived.
-* Use the provided `timeDiff` function to return the difference of two timestamps in milliseconds.
+* 过滤 `Rides` 表来分开行程开始事件和行程结束事件。
+* 使用时间窗口连接来关联行程的开始和结束时间。在JOIN时，只关联那些结束事件（当然它的开始事件已经到达）在2小时内到达的事件。
+* 请使用提供的 `timeDiff` 函数来返回两个时间戳的时间间隔（单位为毫秒）。 
 
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出数据类似如下：
 
 ```
 rideId        durationMin
@@ -106,7 +108,7 @@ rideId        durationMin
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
@@ -121,35 +123,35 @@ WHERE
   e.rideTime BETWEEN s.rideTime AND s.rideTime + INTERVAL '2' HOUR;
 ```
 
-This query performs a time-windowed join between two subqueries. The first subquery `s` returns the start events within New York City. The second subquery `e` returns the end events within New York City.
+这个查询在两个子查询之间做了一个时间窗口JOIN。第一个子查询 `s` 返回纽约市已经开始的行程记录，第二个子查询 `e` 返回纽约市的行程结束事件。
 
-Both tables are joined on the `rideId` column. Additionally, the `WHERE` clause specifies time constraints between an end event and a start event. This ensures to only join two taxi rides if the end event arrives within 2 hours after the start event.
+这两个表通过 `rideId` 字段来做JOIN操作。另外，`WHERE` 条件指定了开始事件和结束事件的时间限制，这确保了只会JOIN那些结束事件发生在开始事件2小时内的两次出租车行程记录。
 
-The resulting `durationMin` column contains the duration between both timestamps in minutes.
+结果中的 `durationMin` 列指的是行程时长，单位为分钟。
 
 ----
 </details>
 
-## Temporal Table Joins
+## 临时表JOIN
 
-A [temporal table join](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#join-with-a-temporal-table) joins a streaming table with a temporal table. A temporal table maintains the history of a table and is able to return the table's rows for a specific point in time. For each record of the streaming table, the join looks up the rows of the version of the temporal table that corresponds to the timestamp of current record and joins them according to additional join predicates. 
+一个 [临时表JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#join-with-a-temporal-table) 会连接一个流表和临时表. 一个临时表维护了表的历史记录，并且能返回指定时间戳的单行数据。对流表中的每一行记录，这个JOIN操作会在满足时间戳要求和JOIN条件的情况下，查询临时表的行数据。
 
-Due to the temporal condition, the join operator only holds the relevant history of the temporal table in state and does not store the streaming table at all.
+因为条件的临时性，这个JOIN操作只需要保存临时表的相关历史状态，同时不会存流表的任何状态。
 
-### Identify Drivers with many Passengers
+### 找出载客较多的司机
 
-Identify all drivers who served in 15 minutes at least 10 passengers.
+找出在15分钟内载客数超过10人的所有司机列表。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* The temporal table function `Drivers` gives provides the driver that operated a taxi at a specific point in time.
+* 临时表的函数 `Drivers` 会列出那些在指定时间点载过客的司机。
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出数据类似如下:
 
 ```
   driverId                srvdPsgCnt                         t
@@ -165,7 +167,7 @@ The output should look similar to:
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
@@ -185,31 +187,33 @@ GROUP BY
 HAVING SUM(r.psgCnt) >= 10;
 ```
 
-The query joins each ride start event of the `Rides` table with the temporal `Drivers` table and enriches it with the driver who was driving the taxi when the ride started. Subsequently, the query groups the enriched data by the `driverId` and a 15 minute window and computes the number of served passengers. The final `HAVING` clause removes all drivers who did not serve at least 10 passengers.
+这个查询把 `Rides`表的开始事件和临时表 `Drivers` 做关联，找出那些行程开始后载过客的司机。然后，这个查询会通过 `driverId` 和15分钟窗口来分组数据，计算出每组的载客数，最后 `HAVING` 语句会过滤掉所有载客数小于10的司机。
 
 ----
 </details>
 
-## Regular Joins
+## 普通JOIN
 
-[Regular joins](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#regular-joins) are joins without a temporal join condition. Due to the lack of a temporal join condition, both input tables of the join need to be fully materialized as query state. This can become a problem if one (or both) of the tables infinitely grows unless you configure a query to [automatically cleanup stale rows](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/query_configuration.html#idle-state-retention-time) (rows that have not been joined or updated for a certain time).
+[普通JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#regular-joins) 就是那些不带临时表的JOIN操作。
 
-Regular joins work fine if both input tables are continuously updated but are bounded in sized.
+由于不带临时表条件了，JOIN操作的多个输入表都需要提前把数据组织好，以备查询。如果其中某个表的数据无限增长的话，这可能会是个很大问题。当然，你也可以将一个查询设置为[自动清理过期行数据](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/query_configuration.html#idle-state-retention-time)，其实就是说过了某些事件点之前的数据不会被JOIN或者更新了。
 
-### Compute Per-Taxi Statistics
+在多个输入表数据都是连续更新，且限制行数的情况下，普通JOIN是可以正常工作的。
 
-Compute for each taxi the total number of shifts (i.e., driver changes) and the number of served passengers.
+### 计算每个出租车的统计信息
+
+计算每一辆出租车的司机替换数和服务乘客数。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* Compute the number of shifts and passengers in two separate subqueries and join the results on the `taxiId` attribute.
+* 用两个子查询分别来司机的替换数和服务乘客数，最红通过 `taxId` 属性来关联获得结果。
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出数据类似如下信息:
 
 ```
    taxiId                  shiftCnt                    psgCnt
@@ -224,7 +228,7 @@ The output should look similar to:
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
@@ -241,9 +245,9 @@ FROM
   ON s.taxiId = p.taxiId;
 ```
 
-The first subquery computes the number of shifts by counting the number of driver changes per taxi. The second subquery sums the number of passengers per taxi. Finally, the outer query joins the result of both subqueries.
+第一个子查询计算每个出租车的司机替换数；第二个子查询统计每一辆出租车的乘客数。最后，外部的关联查询连接两个子查询的结果。
 
-Since both subqueries produce updating tables, which are bounded by the number of distinct `taxiId` values, we can join their results with a fully materializing join without running into state size issue.
+由于两个子查询都不断产生结果，但是会受限于 `taxId` 值的总数。因此，我们可以JOIN两个子查询的结果，而不会导致state占用太大空间的问题。
 
 ----
 </details>
