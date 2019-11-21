@@ -209,7 +209,7 @@ Views 可以再 CLI session 中使用 `CREATE VIEW` 语句创建：
 
 `DROP VIEW RideStarts;`
 
-# 训练
+# 练习
 
 ## 找到一个特定的 Ride
 
