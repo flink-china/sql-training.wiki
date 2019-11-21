@@ -63,54 +63,54 @@ Source 表 *可以* 可以被用于一个 SQL 查询的 `FROM` 子句。它们 *
 
 我们将使用 `Rides` source 表来做所有的练习。这张表包含了 2013 年初纽约市的出租车乘坐信息。每次出租车乘坐对应 2 条事件消息记录，一条 *开始打车事件* 和一条 *结束打车事件*。
 
-The schema of the `Rides` table is as follows:
+`Rides` 表的 schema 如下：
 
 ```
-rideId: BIGINT       // the unique id of a ride (note, Rides contains two records per ride)
-taxiId: BIGINT       // the unique id of the taxi
-isStart: BOOLEAN     // flag for pick-up (true) or drop-off (false) event
-lon: FLOAT           // the longitude of the pick-up or drop-off location
-lat: FLOAT           // the latitude of the pick-up or drop-off location
-rideTime: TIMESTAMP  // the time of the pick-up or drop-off event
-psgCnt: INT          // the number of passengers on the ride
+rideId: BIGINT       // 一次打车的唯一 id (注意，Rides 一次打车对应两条消息记录)
+taxiId: BIGINT       // 出租车的唯一 id
+isStart: BOOLEAN     // flag 标识上车 (true) 或者下车 (false) 事件
+lon: FLOAT           // 上车或下车地点的精度
+lat: FLOAT           // 上车或下车地点的维度
+rideTime: TIMESTAMP  // 上车或下车时的时间戳
+psgCnt: INT          // 打车人数
 ```
 
 #### Fares
 
-The `Fares` source table contains information about about the fares paid for the taxi rides. The table contains one record for each taxi ride. 
+`Fares` source 表包含出租车的车费信息。每次打车对应 1 条费用信息。
 
-The schema of the `Fares` table is as follows:
+`Fares` 表的 schema 如下：
 
 ```
-rideId: BIGINT      // the unique id of the ride
-payTime: TIMESTAMP  // the time when the payment was made (same as timestamp of ride end event in Rides table)
-payMethod: VARCHAR  // the method of payment (CSH, CRD, DIS, NOC, UNK)
-tip: FLOAT          // the amount of paid tip
-toll: FLOAT         // the amount of paid toll
-fare: FLOAT         // the amount of paid fare
+rideId: BIGINT      // 打车的唯一 id
+payTime: TIMESTAMP  // 付费发生时间戳 (和 Rides 表中打车结束时间戳相等)
+payMethod: VARCHAR  // 付费方式 (CSH, CRD, DIS, NOC, UNK)
+tip: FLOAT          // 已付小费金额
+toll: FLOAT         // 已付通行费金额
+fare: FLOAT         // 已付车费金额
 ```
 
 #### DriverChanges
 
-The `DriverChanges` table contains one record for event when a taxi is driven by another driver than before, i.e., when the driver of a taxi changes. This might happen when a driver starts a new shift.
+`DriverChanges` 包含司机更换的消息，一次更换对应 1 条记录。司机更换时表中会注入一条新记录。
 
-The schema of the `DriverChanges` table is as follows:
+`DriverChanges` 表的 schema 如下：
 
 ```
-taxiId: BIGINT             // the unique id of the taxi
-driverId: BIGINT           // the unique id of the driver who starts using the taxi
-usageStartTime: TIMESTAMP  // the time when the driver starts using the taxi
+taxiId: BIGINT             // 出租车的唯一 id
+driverId: BIGINT           // 新司机的唯一 id
+usageStartTime: TIMESTAMP  // 新司机使用出租车的时间戳
 ```
 
-### Sink Tables
+### Sink 表
 
-Sink tables *can* be used as the target of an `INSERT INTO` clause in a SQL query. They *cannot* be used in the `FROM` clause of a SQL query. 
+Sink 表 *可以* 被用作 `INSERT INTO` 子句的目标表。他们 *不可以* 被用于 `FROM` 子句。
 
 #### Sink_TenMinPsgCnts
 
-The `Sink_TenMinPsgCnts` table represents an external _append sink_ that writes to the Apache Kafka topic `TenMinPsgCnts`.
+`Sink_TenMinPsgCnts` 表代表一个外部的 _append sink_ 写到 Apache Kafka topic `TenMinPsgCnts`。
 
-It consists of a start time, end time, and count:
+它包含字段：start time，end time，and count：
 
 ```bash
 Flink SQL> DESCRIBE Sink_TenMinPsgCnts;
@@ -120,7 +120,7 @@ root
  |-- cnt: BIGINT
 ```
 
-You can monitor the Kafka topic of the `TenMinsPsgCnts` table by running the following command in the folder that contains the `docker-compose.yml` file:
+通过在包含 `docker-compose.yml` 的目录下运行如下命令，您可以监听 `TenMinsPsgCnts` 表的 Kafka topic:
 
 ```
 docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TenMinPsgCnts --from-beginning
@@ -128,9 +128,9 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 
 #### Sink_AreaCnts
 
-The `Sink_AreaCnts` table represents an external _upsert sink_ that writes to the Elasticsearch index `area-cnts`.
+`Sink_AreaCnts` 表代表一个外部的 _upsert sink_ 写到 Elasticsearch 索引 `area-cnts`。
 
-It consists of an area identifier and count:
+它包含字段：area identifier 和 count：
 
 ```bash
 Flink SQL> DESCRIBE Sink_AreaCnts;
@@ -139,24 +139,24 @@ root
  |-- cnt: BIGINT
 ```
 
-You can check the state of the sink index by accessing Elasticsearch's REST API:
+您可以通过 Elasticsearch 的 REST API 访问 sink 表 index 的状态：
 
-* Show available indicies: [ttp://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
-* Show details of the `area-cnts` index: [http://localhost:9200/area-cnt](http://localhost:9200/area-cnt)
-* Show stats of the `area-cnts` index: [http://localhost:9200/area-cnt/_stats](http://localhost:9200/area-cnt/_stats)
-* Peeking into the `area-cnts` index: [http://localhost:9200/area-cnt/_search](http://localhost:9200/area-cnt/_search)
+* 展示已存在的索引：[ttp://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
+* 展示索引 `area-cnts` 的详细信息：[http://localhost:9200/area-cnt](http://localhost:9200/area-cnt)
+* 展示索引 `area-cnts` 的统计信息：[http://localhost:9200/area-cnt/_stats](http://localhost:9200/area-cnt/_stats)
+* 检索 `area-cnts` 索引的内容：[http://localhost:9200/area-cnt/_search](http://localhost:9200/area-cnt/_search)
 
-**Note**: The `area-cnts` index is automatically created when the first query writes to it.
+**注意**：`area-cnts` 索引在 sink 写数据时会自动创建。
 
-## Explore the Training Data
+## 探索训练数据
 
-In order to explore the data of the `Rides` table, execute a simple query:
+为了探索 `Rides` 表的数据，执行一个简单查询：
 
 ```sql
 SELECT * FROM Rides;
 ```
 
-The CLI client will enter the result visualization mode and display the results.
+CLI 将会进入结果展示模式来显示结果。
 
 ```bash
 rideId        taxiId   isStart           lon           lat                  rideTime   psgCnt
@@ -168,13 +168,13 @@ rideId        taxiId   isStart           lon           lat                  ride
 151067    2013002010      true    -73.992256     40.750004     2013-01-01 06:49:27.0        2
 ```
 
-You can leave the result visualization mode by pressing `q`. The mode provides more functionality, such as skipping through pages or in/decreasing the update rate, as shown at the bottom.
+敲击 `q` 键退出结果展示模式。结果展示模式还提供了其他功能，例如翻页或者增/减更新频率，如结尾处展示所示。
 
-## Provided User-Defined Functions
+## 已提供的 User-Defined Functions（用户自定义函数）
 
-The training environment provides a set of user-defined functions for the training data. 
+训练环境提供了一套用户自定义函数来处理训练数据。
 
-In order to list all user-defined functions use the `SHOW FUNCTIONS` statement: 
+使用 `SHOW FUNCTIONS` 命令列举所有的用户自定义函数：
 
 ```bash
 Flink SQL> SHOW FUNCTIONS;
@@ -185,37 +185,37 @@ toAreaId
 Drivers
 ```
 
-The functions are defined as follows:
+函数的定义如下：
 
-* `timeDiff(t1: TIMESTAMP, t2: TIMESTAMP): BIGINT`: Converts two timestamps into UTC, subtracts `t1 - t2` and returns the time difference in milliseconds.
+* `timeDiff(t1: TIMESTAMP, t2: TIMESTAMP): BIGINT`: 将 timestamps 转成 UTC，做减法 `t1 - t2` 返回毫秒单位的时间 diff。
 
-* `isInNYC(lon: FLOAT, lat: FLOAT): BOOLEAN`: Checks if a location is within the NYC area.
+* `isInNYC(lon: FLOAT, lat: FLOAT): BOOLEAN`: Checks 是否位置在 NYC area。
 
-* `toAreaId(lon: FLOAT, lat: FLOAT): INT`: Maps a location (longitude, latitude) to an area id that represents a cell of approximately 100x100 meters size.
+* `toAreaId(lon: FLOAT, lat: FLOAT): INT`: 映射一个位置 (longitude, latitude) 到 area id 来代表一个方格 100x100 米的方格。
 
-* `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: Reverse method of `getAreaId` to compute the longitude and latitude of the center of an area cell.
+* `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: `getAreaId` 的逆方法用来将 area cell 转成对应的坐标（经纬度）信息。
 
-* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` is a special table-valued function, a so-called [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/temporal_tables.html#temporal-table-functions) that returns for a timestamp `ts` for every taxi the driver that most recently used it. This function will be discussed in the context of joins.
+* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` 是一个特殊的 table-valued 函数，即所谓的 [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/temporal_tables.html#temporal-table-functions) 它返回一个时间戳 timestamp `ts` 描述一辆出租车最新被使用的时间。这个函数将会在 join 的主题培训中详细介绍。
 
-## Views
+## Views（视图）
 
-Views allow to define virtual tables from SQL queries. The view definition is parsed and syntactically validated immediately. However, the view is executed when it is referenced by a `SELECT` or `INSERT INTO` statement that is executed.
+Views 用来通过 SQL 查询定义虚拟表。视图的定义会被立即解析并做语法/语法校验。然而 View 只在引用它的 `SELECT` 或者 `INSERT INTO` 语句被执行的时候才会跟着一起执行。
 
-Views can be created within a CLI session using the `CREATE VIEW` statement:
+Views 可以再 CLI session 中使用 `CREATE VIEW` 语句创建：
 
 `CREATE VIEW RideStarts AS SELECT * FROM Rides WHERE isStart;`
 
-Views created within a CLI session can be removed again using the `DROP VIEW` statement:
+使用 `DROP VIEW` 语句删除已创建的视图。
 
 `DROP VIEW RideStarts;`
 
-# Exercises
+# 训练
 
-## Find a Particular Ride
+## 找到一个特定的 Ride
 
-Write a query that outputs the start and end event of ride `123`.
+写一个查询找出 ride `123` 的上下车事件记录。
 
-The output should look similar to:
+输出的内容大致如下：
 
 ```
 isStart                  rideTime
@@ -224,23 +224,23 @@ isStart                  rideTime
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
 SELECT isStart, rideTime FROM Rides WHERE rideId=123;
 ```
 
-The query filters by the ride id.
+该查询使用 ride id 过滤数据。
 
 ----
 </details>
 
-## Cleanse the Rides
+## 清洗 Rides 表
 
-The task of this exercise is to cleanse the table of ride events by removing events that do not start or end in New York City.
+这个练习的任务是清洗 ride 表的 events:删除不再 New York City 上车或下车的事件记录。
 
-The output should look similar to:
+输出的内容大致如下：
 
 ```
 rideId           taxiId          isStart              lon              lat                  rideTime    psgCnt
@@ -258,42 +258,42 @@ rideId           taxiId          isStart              lon              lat      
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
 SELECT * FROM Rides WHERE isInNYC(lon, lat);
 ```
 
-The query filters by using the UDF `isInNYC`.
+该查询使用 UDF `isInNYC` 来过滤数据。
 
 ----
 </details>
 
 ## NYC Rides View
 
-Create a view `nyc_view` for all ride events that happened in New York City.
+创建一个视图 `nyc_view` 描述在 New York City 发生的事件。
 
-The output of `SELECT * FROM nyc_view` should be equal to the output of the previous exercise.
+`SELECT * FROM nyc_view` 的输出应该和上一个练习的输出一致。
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
 CREATE VIEW nyc_view AS SELECT * FROM Rides WHERE isInNYC(lon, lat);
 ```
 
-The statement creates a view from the query of the previous exercise.
+这个语句使用上一个练习的 query 创建了一个视图
 
 ----
 </details>
 
 ## NYC Areas Rides View
 
-Create a view `nyc_area_view` and enrich all ride events with their area id.
+创建一个视图 `nyc_area_view` 为所有的消息补充 area id。
 
-The output of `SELECT * FROM nyc_area_view` should look similar to:
+`SELECT * FROM nyc_area_view` 的输出大致如下：
 
 ```
 rideId            taxiId           isStart            areaId                  rideTime      psgCnt
@@ -310,7 +310,7 @@ rideId            taxiId           isStart            areaId                  ri
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
@@ -319,7 +319,7 @@ SELECT rideId, taxiId, isStart, toAreaId(lon, lat) AS areaId, rideTime, psgCnt
 FROM nyc_view;
 ```
 
-The statement creates a view using the view from the previous exercise. The UDF converts the coordinates to area ids.
+这个语句使用上一个练习的语句创建一个视图。这个 UDF 将经纬度信息转成 area ids。
 
 ----
 </details>
