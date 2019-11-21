@@ -78,29 +78,29 @@ Events are then distinguished into a start event `S` and an end event `E` and th
 ----
 </details>
 
-## Rides and Rest
+## 行程中的休息时间
 
-In this exercise, we want to detect how long taxis rest before they start a new ride.
+在这个练习中，我们想找出出租车在开始一个新的行程之前闲置了多长时间。
 
-Use the `MATCH_RECOGNIZE` clause to detect a pattern of:
-* a start event,
-* an arbitrary number of potential intermediate events for the same taxi but from different rides,
-* an end event,
-* and the next start event.
+使用 `MATCH_RECOGNIZE` 语法来检测这个模式：
+* 一个开始事件；
+* 对同一个出租车不同行程的潜在中间事件 （任意数量）；
+* 一个结束事件；
+* 下一个开始事件；
 
-Compute the resting times in minutes.
+计算休息时长，单位为分钟。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示</summary>
 
 ----
-* Use a `AFTER MATCH SKIP TO LAST variable` strategy to include the last start event in the next pattern matching.
-* Use the built-in `TIMESTAMPDIFF` function to calculate the difference in minutes.
+* 使用一个 `AFTER MATCH SKIP TO LAST variable` 策略来包含下次匹配前的最近一次开始事件。
+* 使用内置的 `TIMESTAMPDIFF` 函数来计算时间差，单位分钟。
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出参考如下:
 
 ```
                    taxiId                ride_start                  ride_end           next_ride_start           minutes_of_rest
@@ -117,7 +117,7 @@ The output should look similar to:
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案</summary>
 
 ----
 ```sql
