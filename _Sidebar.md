@@ -8,3 +8,4 @@
 3. [Join 动态表](Join-动态表)
 4. [使用 MATCH_RECOGNIZE 模式匹配](使用-MATCH_RECOGNIZE-模式匹配)
 5. [生态与写入外部表](生态与写入外部表)
+6. [Flink Python Table API使用](Python-Table-API使用)
