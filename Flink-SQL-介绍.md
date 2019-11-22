@@ -13,16 +13,16 @@
 
 下面的文档可能会为您的培训提供帮助：
 
-* [Streaming Concepts](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/) - Flink SQL 关于 streaming 的介绍，例如 time attributes 的配置 以及更新结果的处理。
+* [Streaming Concepts](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/) - Flink SQL 关于 streaming 的介绍，例如 time attributes 的配置以及更新结果的处理。
 * [Flink SQL](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/sql.html) - Flink SQL 整体介绍。
 * [Built-In Functions](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/functions.html) - 介绍 Flink 内置函数。
 * [Flink SQL Client](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/sqlClient.html) - 介绍 Flink SQL Client 及其配置。
 
-# 训练环境介绍
+# 练习环境介绍
 
 SQL CLI 客户端通过一个配置文件来描述环境配置，包括当前存在的 source 和 sink 表以及 UDF（用户自定义函数）。您不需要添加或删除表或函数。 您将要学习如何创建和删除 views（视图）。
 
-接下来，我们演示了了如何通过 CLI 来展示训练环境里的表和函数。
+接下来，我们演示如何通过 CLI 来展示练习环境里的表和函数。
 
 ## 已提供的表
 
@@ -53,7 +53,7 @@ root
 
 ### Source 表
 
-Source 表 *可以* 可以被用于一个 SQL 查询的 `FROM` 子句。它们 *不可以* 用作 `INSERT INTO` 子句的目标表。
+Source 表 *可以* 被用于一个 SQL 查询的 `FROM` 子句。它们 *不可以* 用作 `INSERT INTO` 子句的目标表。
 
 所有的 source tables 都是以 Apache Kafka topics 的形式存储的外部表。 Kafka 的消息为 JSON 编码。从 topic 里读取的每条消息被追加到对应的 source 表。
 
@@ -70,7 +70,7 @@ rideId: BIGINT       // 一次打车的唯一 id (注意，Rides 一次打车对
 taxiId: BIGINT       // 出租车的唯一 id
 isStart: BOOLEAN     // flag 标识上车 (true) 或者下车 (false) 事件
 lon: FLOAT           // 上车或下车地点的精度
-lat: FLOAT           // 上车或下车地点的维度
+lat: FLOAT           // 上车或下车地点的纬度
 rideTime: TIMESTAMP  // 上车或下车时的时间戳
 psgCnt: INT          // 打车人数
 ```
@@ -82,7 +82,7 @@ psgCnt: INT          // 打车人数
 `Fares` 表的 schema 如下：
 
 ```
-rideId: BIGINT      // 打车的唯一 id
+rideId: BIGINT      // 打车事件的唯一 id
 payTime: TIMESTAMP  // 付费发生时间戳 (和 Rides 表中打车结束时间戳相等)
 payMethod: VARCHAR  // 付费方式 (CSH, CRD, DIS, NOC, UNK)
 tip: FLOAT          // 已付小费金额
@@ -191,17 +191,17 @@ Drivers
 
 * `isInNYC(lon: FLOAT, lat: FLOAT): BOOLEAN`: Checks 是否位置在 NYC area。
 
-* `toAreaId(lon: FLOAT, lat: FLOAT): INT`: 映射一个位置 (longitude, latitude) 到 area id 来代表一个方格 100x100 米的方格。
+* `toAreaId(lon: FLOAT, lat: FLOAT): INT`: 映射一个位置 (longitude, latitude) 到 area id 来代表一个 100x100 米的方格。
 
-* `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: `getAreaId` 的逆方法用来将 area cell 转成对应的坐标（经纬度）信息。
+* `toCoords(areaId: INT): [lon: FLOAT, lat: FLOAT]`: `getAreaId` 的逆方法，用来将 area cell 转成对应的坐标（经纬度）信息。
 
-* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` 是一个特殊的 table-valued 函数，即所谓的 [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/temporal_tables.html#temporal-table-functions) 它返回一个时间戳 timestamp `ts` 描述一辆出租车最新被使用的时间。这个函数将会在 join 的主题培训中详细介绍。
+* `Drivers(ts: TIMESTAMP): Table(taxiId: BIGINT, driverId: BIGINT, usageStartTime: TIMESTAMP)` 是一个特殊的 table-valued 函数，即所谓的 [Temporal Table Function](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/temporal_tables.html#temporal-table-functions) 它返回一个时间戳 timestamp `ts` 描述一辆出租车最近一次被使用的时间。这个函数将会在 join 的主题培训中详细介绍。
 
 ## Views（视图）
 
-Views 用来通过 SQL 查询定义虚拟表。视图的定义会被立即解析并做语法/语法校验。然而 View 只在引用它的 `SELECT` 或者 `INSERT INTO` 语句被执行的时候才会跟着一起执行。
+Views 用来通过 SQL 查询定义虚拟表。视图的定义会被立即解析并做语法/语义校验。然而 View 的执行只在引用它的 `SELECT` 或者 `INSERT INTO` 语句被执行的时候才会发生。
 
-Views 可以再 CLI session 中使用 `CREATE VIEW` 语句创建：
+Views 可以在 CLI session 中使用 `CREATE VIEW` 语句创建：
 
 `CREATE VIEW RideStarts AS SELECT * FROM Rides WHERE isStart;`
 
