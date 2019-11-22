@@ -1,42 +1,41 @@
-This session discusses how to write SQL queries to process streaming data.
+# 使用 SQL 查询动态表
 
-Specifically, you will learn about
+本课程将讨论如何编写 SQL 查询来处理流数据。
 
-* Flink's concept of *Dynamic Tables*
-* Stream-Table conversions
-* Event-Time and Processing-Time handing in SQL
-* Supported window operations
-* Reasoning about and managing query state
-* Operators and Append-only and Update streams
+特定的，你讲学到：
 
-# Slides
+* Flink 的*动态表*的概念
+* 流-表的互转
+* SQL 中 Event-Time 与 Processing-Time 的处理
+* 支持的 window 操作
+* 理解 query 状态的管理
+* 算子以及 Append-only 和 Update 流
 
-* [Querying Dynamic Tables with SQL](https://github.com/ververica/sql-training/blob/master/slides/sql-training-02-querying-dynamic-tables.pdf)
+# 动手练习
 
-# Hands-On Exercises
+这些练习将会教会你如何在数据流上编写流式以及物化查询。
 
-These exercises will teach you how to write streaming and materializing queries on data streams.
+## 流式查询
 
-## Streaming Queries
+下面的练习基于事件发生的时间来处理数据。查询会消费一个 _append-only_ 的流，并产生一个 _append-only_ 的流。更新和删除不会发生。
 
-The following exercises process data based on the time when events have occurred. The queries consume an _append-only_ stream and produce an _append-only_ stream. Updates or deletions are not necessary.
+### 窗口的车辆数
 
-### Windowed Ride Count
+为了持续地监测城市的出租车交通状况，统计每个区域每5分钟到达与离开的车辆数。
 
-For continuously determining the city's taxi traffic situation, count the number of arriving and departing rides per area in a window of 5 minutes.
-
-We are only interested in events that start or end in New York City and areas with at least 5 arriving or departing rides.
+我们只关心开始与结束都发生在纽约市的事件，以及至少有5辆到达或离开车辆的区域。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击获取提示。</summary>
 
 ----
-* Use the provided `toAreaId` to convert coordinates to an area id.
+* 使用提供的 `toAreaId` 来转换坐标（经度、维度） 到区域 id。
 ----
 </details>
 
 <br>
-The output should look similar to:
+
+输出应该如下所示：
 
 ```
 area         isStart      t                             cnt
@@ -52,10 +51,10 @@ area         isStart      t                             cnt
 45548        true         2013-01-01 00:10:00.0          14
 ```
 
-The `t` column represents the end of every 5-minute window.
+其中`t`列代表每5分钟窗口的结束时间。
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案。</summary>
 
 ----
 ```sql
@@ -73,32 +72,32 @@ GROUP BY
 HAVING COUNT(*) >= 5;
 ```
 
-The query filters out events that do not start in New York City. It uses a tumbling window of 5 minutes on the `rideTime` time attribute. The result is grouped by the area id, the `isStart` flag, and the tumbling window. For every group, we return the area id, the `isStart` flag, the end boundary of the window, and the aggregated count. We only return counts that are equal or greater than 5.
+该查询首先过滤了那些未发生在纽约市的事件。它使用了一个 5 分钟的 tumbling window，作用在 `rideTime` 这个 time attribute 之上。结果根据  area  id，`isStart` 标记，以及 tumbling window 来分组。对于每个分组，我们返回了 area  id，`isStart` 标记，以及窗口的结束边界，还有聚合的统计数。我们只返回统计数等于或大于5的结果。
 
 ----
 </details>
 
-## Materializing Queries
+## 物化查询
 
-The following exercises process data by continuously updating their results. Queries produce updates and/or deletions.
+下面的练习会在处理数据的同时持续地更新结果。查询生成了更新以及删除。
 
-### Ride Count per Number of Passengers
+### 每个乘车人数对应的车辆数
 
-For this exercise you should compute the number of rides per number of passengers, i.e., determine how many rides happened with 1, 2, 3, ... passengers.
+对于本练习，你需要计算每个乘车人数对应的车辆数，也就是，乘车人数为1的车子有多少辆，乘车人数为2的车子有多少辆，乘车人数为3的车子有多少辆......
 
-We are only interested in counts for rides that started in New York City.
+我们只关系发生在纽约市的车辆数。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示。</summary>
 
 ----
-* Each ride is represented by two events. Filter out all end events for accurate counts.
-
+* 每个车辆都由两个事件代表。过滤掉结束的事件，以得到准确的计数。
 ----
 </details>
 
 <br>
-The output should look similar to:
+
+输出如下所示：
 
 ```
 psgCnt         cnt
@@ -111,7 +110,7 @@ psgCnt         cnt
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看结果.</summary>
 
 ----
 ```sql
@@ -127,25 +126,26 @@ GROUP BY
 ----
 </details>
 
-### Ride Count per Area and Hour of Day
+### 每个区域每个小时的车辆数
 
-In this exercise we want to count the total number of arriving and departing rides per area for every hour of a day, i.e., the total number of rides per area that happen from 12pm to 1am, 1am to 2am, and so on. Hence, we do not want a separate count for every day but the combined counts of all days for every hour.
+在本练习中我们想统计每一个区域在一天的每个小时段中到达与离开的车辆总数，也就是，每个区域在所有天发生在0点到1点，1点到2点，2点到3点....的总车辆数。因此我们不想要每天的一个数目，而是所有天的每个小时段。 
 
-We are only interested in events that start or end in New York City. To limit the size of the result, return only areas with counts that include more than 60 events.
+我们仅关心开始或结束于纽约的事件。为了限制结果的大小，仅返回超过60个事件的区域。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示。</summary>
 
 ----
-* The query is similar to the query of the _Windowed Ride Count_ exercise but differs in the GROUP BY clause, because it updates previous counts every day.
-* Use the built-in `HOUR` function to extract the hour of a timestamp.
-* Use the provided `toAreaId` to convert coordinates to an area id.
+* 该查询与之前的 _窗口的车辆数_ 练习很像，不过主要区别在 GROUP BY 语句块，因为它会更新每天之前的统计数。
+* 使用内置的 `HOUR` 函数来抽取事件戳的小时。
+* 使用提供的 `toAreaId` 来转换坐标到 area id。
 
 ----
 </details>
 
 <br>
-The output should look similar to:
+
+输出如下所示：
 
 ```
 area       isStart     hourOfDay        cnt
@@ -160,7 +160,7 @@ area       isStart     hourOfDay        cnt
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案。</summary>
 
 ----
 ```sql
@@ -178,14 +178,13 @@ GROUP BY
 HAVING COUNT(*) > 60;
 ```
 
-The query is a typical `SELECT FROM GROUP BY` query. After filtering by rides in New York City, the result is grouped by area id, `isStart` flag, and hour of the day (computed by the `HOUR(timestamp)` function). By using the `HAVING` clause, we only return counts that are greater than 60.
-
+该查询是一个典型的  `SELECT FROM GROUP BY` 查询。在过滤了纽约车辆后，将结果按照 area id，`isStart`标记，以及小时段（使用`HOUR(timestamp)`计算而来）来分组。通过使用 `HAVING`子句，来只返回超过60的统计结果。
 ----
 </details>
 
-## Combining Streaming and Materializing Operations
+## 合并流式与物化操作
 
-The following exercise processes data by continuously updating its results with input from streaming operations. Queries produce updates and deletions.
+下面的练习在处理流式操作的数据时会持续地更新结果。查询会生成更新和删除。
 
 ### Average Number of Persons Leaving an Area Per Hour
 
@@ -313,3 +312,5 @@ Filter the result on records with a leaving persons count of at least 10.
 
 ----
 </details>
+
+
