@@ -57,7 +57,7 @@ Source 表 *可以* 被用于一个 SQL 查询的 `FROM` 子句。它们 *不可
 
 所有的 source tables 都是以 Apache Kafka topics 的形式存储的外部表。 Kafka 的消息为 JSON 编码。从 topic 里读取的每条消息被追加到对应的 source 表。
 
-**注意**：当训练环境启动后，Source 表不会立即完整地生成。它们的消息记录会持续的导入 Kafka topic 中。当训练环境启动后消息导入便开始了 (`docker-compose up -d`) 并且以 10 倍快的速度运行，例如，导入 10 分钟的消息记录大概需要 1 分钟时间 (基于消息记录的时间戳)。
+**注意**：当练习环境启动后，Source 表不会立即完整地生成。它们的消息记录会持续的导入 Kafka topic 中。当练习环境启动后消息导入便开始了 (`docker-compose up -d`) 并且以 10 倍快的速度运行，例如，导入 10 分钟的消息记录大概需要 1 分钟时间 (基于消息记录的时间戳)。
 
 #### Rides
 
@@ -148,7 +148,7 @@ root
 
 **注意**：`area-cnts` 索引在 sink 写数据时会自动创建。
 
-## 探索训练数据
+## 探索练习数据
 
 为了探索 `Rides` 表的数据，执行一个简单查询：
 
@@ -172,7 +172,7 @@ rideId        taxiId   isStart           lon           lat                  ride
 
 ## 已提供的 User-Defined Functions（用户自定义函数）
 
-训练环境提供了一套用户自定义函数来处理训练数据。
+练习环境提供了一套用户自定义函数来处理数据。
 
 使用 `SHOW FUNCTIONS` 命令列举所有的用户自定义函数：
 
