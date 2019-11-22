@@ -45,7 +45,7 @@ docker-compose up -d
 
 启动命令
 ```
-cd sql-training
+cd sql-training/pyflink
 docker-compose exec jobmanager ./bin/flink run -py /opt/examples/from_kafka_to_kafka.py
 ```
 查看输出
