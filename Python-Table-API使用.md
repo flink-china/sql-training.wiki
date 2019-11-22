@@ -44,9 +44,10 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 # 环境
 
 ## 依赖软件
-1. Pycharm
-2. Python3 (注：需要3.5及以上版本)
-3. Pip
+- git
+- Pycharm
+- Python3 (注：需要3.5及以上版本)
+- Pip
 
 ## 环境构建
 
