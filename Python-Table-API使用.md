@@ -38,6 +38,11 @@ git clone https://github.com/flink-china/sql-training.git
 cd sql-training/pyflink
 docker-compose up -d
 ```
+注意：window用户需要修改docker-compose.yml中的volumes路径，例如，修改为：
+```
+volumns:
+  - C:\Users\xxx\Downloads\sql-traning-master\pyflink\examples:opt/examples
+```
 
 ## 环境验证
 
