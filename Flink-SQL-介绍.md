@@ -141,7 +141,7 @@ root
 
 您可以通过 Elasticsearch 的 REST API 访问 sink 表 index 的状态：
 
-* 展示已存在的索引：[ttp://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
+* 展示已存在的索引：[http://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v) 
 * 展示索引 `area-cnts` 的详细信息：[http://localhost:9200/area-cnt](http://localhost:9200/area-cnt)
 * 展示索引 `area-cnts` 的统计信息：[http://localhost:9200/area-cnt/_stats](http://localhost:9200/area-cnt/_stats)
 * 检索 `area-cnts` 索引的内容：[http://localhost:9200/area-cnt/_search](http://localhost:9200/area-cnt/_search)
