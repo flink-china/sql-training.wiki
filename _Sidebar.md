@@ -1,5 +1,6 @@
 [欢迎](Home) 
 * [SQL 安装配置培训环境](SQL-安装配置培训环境)
+* [Python Table API 安装配置培训环境](Python-Table-API环境准备)
 ----
 课程
 
