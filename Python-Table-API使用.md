@@ -22,9 +22,19 @@
 ## 流程串通
 
 执行`sql-traning/pyflink/examples/from_kafka_to_kafka.py`，并查看输出是否符合预期。
+
+启动命令
+```
+cd sql-training
+docker-compose exec jobmanager ./bin/flink run -py /opt/examples/from_kafka_to_kafka.py
+```
+查看输出
 ```
 docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TempResults --from-beginning
 ```
+停止job
+
+请访问http://localhost:8081/#/overview ，并选择运行的job，然后点Cancle.
 
 # 常用命令
 查看kafka数据
