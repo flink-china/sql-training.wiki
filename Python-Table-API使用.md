@@ -61,6 +61,72 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 ----
 </details>
 
+## 3-将Upsert表写入Elasticsearch
+
+修改pyflink/examples/area_cnts.py文件，查询离开每个地区的行程数并将结果写入`Sink_AreaCnts`表。
+
+`Sink_AreaCnts`是一张upsert表，对应Elasticsearch中的一个索引。 由于是upsert表，`Sink_AreaCnts`可以接收新数据或者根据key更新原有的数据。
+
+查询结果的schema必须与目标表的schema一致。以下是`Sink_AreaCnts`表的schema。
+
+```
+Flink SQL> DESCRIBE Sink_AreaCnts;
+root
+ |-- areaId: INT
+ |-- cnt: BIGINT
+```
+
+您可以通过[http://localhost:9200](http://localhost:9200)访问Elasticsearch的REST API。 以下链接可用于查看`Sink_AreaCnts`表所对应的索引`area-cnts`。
+
+**注意：** Elasticsearch会在第一条数据写入`Sink_AreaCnts`时自动创建`area-cnts`索引，所以在初始状态下并没有索引数据。
+
+* 列出所有索引： [http://localhost:9200/_cat/indices?v](http://localhost:9200/_cat/indices?v)
+* 查看`area-cnts`索引: [http://localhost:9200/area-cnts](http://localhost:9200/area-cnts)
+* 查看`area-cnts`索引的统计信息: [http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)
+* 查看`area-cnts`索引的内容: [http://localhost:9200/area-cnts/_search](http://localhost:9200/area-cnts/_search)
+
+在任务执行过程中，您可以通过刷新页面[http://localhost:9200/area-cnts/_stats](http://localhost:9200/area-cnts/_stats)看到document的计数器（`_all.primaries.docs.count`和`_all.primaries.docs.deleted`）在不断增长。
+
+```
+{
+  "_shards": {
+    "total": 10,
+    "successful": 5,
+    "failed": 0
+  },
+  "_all": {
+    "primaries": {
+      "docs": {
+        "count": 15233,
+        "deleted": 78447
+      },
+      "store": {
+        "size_in_bytes": 3576466
+      },
+      ...
+```
+
+**注意：** 目前`INSERT INTO`语句无法通过SQL CLI停止。请通过Flink Web UI（[http://localhost:8081](http://localhost:8081)）查看并停止任务。
+
+<details>
+<summary>点击查看答案</summary>
+
+----
+```python
+    # register udf
+    st_env.register_java_function("toAreaId", "com.ververica.sql_training.udfs.ToAreaId")
+
+    # query
+    st_env.from_path("source")\
+        .add_columns("toAreaId(lon, lat) as areaId")\
+        .group_by("areaId")\
+        .select("areaId, count(1)")\
+        .insert_into("sink")
+```
+
+----
+</details>
+
 # 常用命令
 查看kafka数据
 
