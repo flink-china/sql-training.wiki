@@ -19,7 +19,7 @@
 
 # 练习
 
-执行`sql-traning/pyflink/examples/from_kafka_to_kafka.py`，并查看输出是否符合预期。
+## 1-流程串通，从kafka读并写到kafka
 
 启动命令
 ```
@@ -33,6 +33,33 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 停止job
 
 请访问http://localhost:8081/#/overview ，并选择运行的job，然后点Cancle.
+
+## 2-找到一个特定的 Ride
+
+修改`pyflink/examples/find_ride_id.py`，找出 ride `123` 的上下车事件记录。(主体程序已写好，只需要替换脚本里的`???`即可)
+
+输出的内容大致如下：
+
+```
+{"rideId":123,"taxiId":2013000123,"isStart":true,"lon":-73.98036,"lat":40.730495,"psgCnt":6,"rideTime":"2013-01-01T00:01:00Z"}
+{"rideId":123,"taxiId":2013000123,"isStart":false,"lon":-73.98785,"lat":40.740902,"psgCnt":6,"rideTime":"2013-01-01T00:07:00Z"}
+```
+
+<details>
+<summary>点击查看答案</summary>
+
+----
+```python
+    st_env\
+        .from_path("source")\
+        .where("rideId=123")\
+        .insert_into("sink")
+```
+
+该查询使用 ride id 过滤数据。
+
+----
+</details>
 
 # 常用命令
 查看kafka数据
