@@ -12,12 +12,14 @@ Docker Compose 环境通过一个 YAML 文件来配置。默认的文件路径�
 git clone https://github.com/flink-china/sql-training.git
 ```
 
-# 环境构建
+注意：需要替换docker-compose.yml中的volumes路径为自己本地的路径，例如，修改为：
+
+linux:
 ```
-cd sql-training/pyflink
-docker-compose up -d
+volumns:
+  - /Users/xxx/sql-training/pyflink/examples:opt/examples
 ```
-注意：window用户需要修改docker-compose.yml中的volumes路径，例如，修改为：
+windows:
 ```
 volumns:
   - C:\Users\xxx\Downloads\sql-traning-master\pyflink\examples:opt/examples
@@ -25,17 +27,28 @@ volumns:
 
 # 环境验证
 
-执行`sql-traning/pyflink/examples/from_kafka_to_kafka.py`，并查看输出是否符合预期。
+1. 拉取镜像
+```
+cd sql-training/pyflink
+docker-compose up -d
+```
 
-启动命令
+2.启动一个Python Table API的作业
 ```
 cd sql-training/pyflink
 docker-compose exec jobmanager ./bin/flink run -py /opt/examples/from_kafka_to_kafka.py
 ```
-查看输出
+
+3.查看输出
 ```
 docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TempResults --from-beginning
 ```
-停止job
+
+4.停止job
 
 请访问http://localhost:8081/#/overview ，并选择运行的job，然后点Cancle.
+
+5.停止docker
+```
+docker-compose down
+```
