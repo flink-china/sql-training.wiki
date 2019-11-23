@@ -186,22 +186,23 @@ HAVING COUNT(*) > 60;
 
 下面的练习在处理流式操作的数据时会持续地更新结果。查询会生成更新和删除。
 
-### Average Number of Persons Leaving an Area Per Hour
+### 每小时离开每个区域的平均乘客数 
 
-For this exercise, you should compute for each area in New York City the average number of persons that are leaving the area per hour.
+
+在该练习中，你需要计算纽约市中每个区域每小时离开的平均乘客数。
 
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示。</summary>
 
 ----
-* Each ride is represented by two events. Filter out all end events for accurate counts.
-* Use the provided `toAreaId` to convert coordinates to an area id.
-* Compute the result in two steps: First compute for every hour the number of leaving passengers per area; second compute for each area the average number of leaving passengers per hour using the first result.
+* 每个车辆都由两个事件代表。过滤掉结束的事件，以得到准确的计数。
+* 使用提供的 `toAreaId` 将坐标转换成 area id
+* 分两步计算：首先计算每个区域每小时离开的乘客数；然后基于第一个的结果计算每个区域平均每小时离开乘客数。
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出如下所示：
 
 ```
 area             avgPsgLeaving
@@ -215,7 +216,7 @@ area             avgPsgLeaving
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案。</summary>
 
 ----
 ```sql
@@ -238,31 +239,28 @@ GROUP BY
   area;
 ```
 
-The query defines a subquery which uses an hourly tumbling window to compute every hour the number of passengers leaving an area. The subquery produces a streaming result that is grouped by area to compute for every area the average number of people leaving per hour.
-
+该查询定义了一个子查询，使用了一个小时级的滚动窗口计算每小时离开区域的乘客数。该子查询产生了一个流式的结果并且按照区域进行分组，再计算量每个区域的平均每小时离开乘客数。
 ----
 </details>
 
-## Bonus
+## 加分题
 
-### Areas with Leaving People
+### 乘客离开的区域
 
-In this exercise we want to return the areas from which more than 10 people left by taxi in the last 10 minutes. Return for each departure (start) event the area id, the timestamp, and the number of people that left the area in the last 10 minutes, if more than 10 people left.
+在本练习中，我们想返回那些在过去10分钟内乘出租车离开超过10人的区域。返回出发区域、时间戳、以及过去10分钟离开该区域的乘客数（如果多于10人的话）。
 
-We are only interested in rides that depart from New York City.
-
+我们只关心发生在纽约的行车记录。
 <details>
-<summary>Click here for hints.</summary>
+<summary>点击查看提示。</summary>
 
 ----
-* First, filter for ride start events that happened in New York City.
-* Because the query should return a new row with an updated count whenever a new start event arrives, use an `OVER` window to compute the running count per departure area.
-
+* 首先，过滤出只发生在纽约市的出发事件。
+* 因为该查询需要返回一行包含一个会更新的 count 值，一旦由新的出发事件到达该 count 值就会更新，使用一个 `OVER` window 来计算每个区域的持续统计的 count。
 ----
 </details>
 
 <br>
-The output should look similar to:
+输出如下所示：
 
 ```
 areaId                  rideTime       peopleCnt
@@ -280,7 +278,7 @@ areaId                  rideTime       peopleCnt
 ```
 
 <details>
-<summary>Click to see the solution.</summary>
+<summary>点击查看答案。</summary>
 
 ----
 ```sql
@@ -304,11 +302,11 @@ FROM
 WHERE peopleCnt > 10;
 ```
 
-The subquery returns all start events with a converted area id. 
+该子查询返回了所有的出发事件，并将坐标转换成了 area id。
 
-The result of the subquery is ordered by time (`rideTime`) and partitioned by area id to compute a running sum of all passengers that left the area within the last 10 minutes. 
+第二个子查询定义了一个 OVER WINDOW，按照时间（`rideTime`)排序，并按照 area id 来做分区，并计算出一个过去10分钟离开该区域的持续滚动的乘客总数值。
 
-Filter the result on records with a leaving persons count of at least 10.
+最后过滤出该乘客总数值大于10的结果。
 
 ----
 </details>
