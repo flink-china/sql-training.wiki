@@ -27,7 +27,7 @@ volumns:
 
 # 环境验证
 
-1. 拉取镜像
+1.拉取镜像
 ```
 cd sql-training/pyflink
 docker-compose up -d
@@ -45,7 +45,6 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 ```
 
 4.停止job
-
 请访问http://localhost:8081/#/overview ，并选择运行的job，然后点Cancle.
 
 5.停止docker
