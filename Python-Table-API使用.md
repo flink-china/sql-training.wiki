@@ -127,6 +127,58 @@ root
 ----
 </details>
 
+## 计算每个出租车的统计信息
+
+计算每一辆出租车的司机替换数和服务乘客数。
+
+<details>
+<summary>点击查看提示</summary>
+
+----
+* 用两个子查询分别来司机的替换数和服务乘客数，最红通过 `taxId` 属性来关联获得结果。
+----
+</details>
+
+<br>
+输出数据类似如下信息:
+
+```
+   taxiId                  shiftCnt                    psgCnt
+2013009497                         1                        26
+2013009261                         1                         8
+2013003937                         2                        27
+2013008238                         1                        30
+2013006197                         1                        12
+2013001680                         1                        29
+2013005414                         2                        10
+2013004937                         1                        16
+```
+
+<details>
+<summary>点击查看答案</summary>
+
+----
+```sql
+SELECT s.taxiId, s.shiftCnt, p.psgCnt
+FROM 
+    (SELECT taxiId, COUNT(*) AS shiftCnt
+     FROM DriverChanges
+     GROUP BY taxiId) s 
+  JOIN
+    (SELECT taxiId, SUM(psgCnt) AS psgCnt
+     FROM Rides
+     WHERE isStart
+     GROUP BY taxiId) p
+  ON s.taxiId = p.taxiId;
+```
+
+第一个子查询计算每个出租车的司机替换数；第二个子查询统计每一辆出租车的乘客数。最后，外部的关联查询连接两个子查询的结果。
+
+由于两个子查询都不断产生结果，但是会受限于 `taxId` 值的总数。因此，我们可以JOIN两个子查询的结果，而不会导致state占用太大空间的问题。
+
+----
+</details>
+
 # 常用命令
 查看kafka数据
 
