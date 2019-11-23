@@ -36,7 +36,7 @@ docker-compose up -d
 2.启动一个Python Table API的作业
 ```
 cd sql-training/pyflink
-docker-compose exec jobmanager ./bin/flink run -py /opt/examples/from_kafka_to_kafka.py
+docker-compose exec -d jobmanager ./bin/flink run -py /opt/examples/from_kafka_to_kafka.py
 ```
 
 3.查看输出
