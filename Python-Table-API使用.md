@@ -133,7 +133,7 @@ root
 ----
 </details>
 
-## 计算行程时长
+## 4-计算行程时长
 
 修改`pyflink/examples/ride_duration.py`文件，计算行程时长。在这个练习中，我们想计算每一次出租车行程的耗时，既行程开始事件和结束事件的时间差，单位为分钟。这意味着我们需要基于行程的 `rideId` 来连接开始事件和结束事件。
 
@@ -207,8 +207,52 @@ rideId        durationMin
 ----
 </details>
 
-# 常用命令
-查看kafka数据
+## 5-Python udf编写
+
+继续修改`pyflink/examples/ride_duration.py`文件，将java isInNYC函数替换成python udf。java对应的udf如下
+```
+/**
+ * Table API / SQL Scalar UDF to check if a coordinate is in NYC.
+ */
+public class IsInNYC extends ScalarFunction {
+
+	public boolean eval(float lon, float lat) {
+		return isInNYC(lon, lat);
+	}
+}
+
+// geo boundaries of the area of NYC
+private static double LON_EAST = -73.7;
+private static double LON_WEST = -74.05;
+private static double LAT_NORTH = 41.0;
+private static double LAT_SOUTH = 40.5;
+
+public static boolean isInNYC(float lon, float lat) {
+
+  return !(lon > LON_EAST || lon < LON_WEST) &&
+      !(lat > LAT_NORTH || lat < LAT_SOUTH);
+}
+```
+
+<details>
+<summary>点击查看答案</summary>
+
+----
+```python
+    @udf(input_types=[DataTypes.FLOAT(), DataTypes.FLOAT()], result_type=DataTypes.BOOLEAN())
+    def is_in_nyc(lon, lat):
+        LON_EAST = -73.7
+        LON_WEST = -74.05
+        LAT_NORTH = 41.0
+        LAT_SOUTH = 40.5
+        return not (lon > LON_EAST or lon < LON_WEST) and not (lat > LAT_NORTH or lat < LAT_SOUTH)
+
+    # register java udf (toAreaId)
+    st_env.register_function("isInNYC", is_in_nyc)
+```
+
+----
+</details>
 
 
 
