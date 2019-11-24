@@ -28,7 +28,13 @@ docker-compose exec -d jobmanager ./bin/flink run -py /opt/examples/from_kafka_t
 ```
 查看输出
 ```
-docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TempResults --from-beginning
+docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic TempResults
+```
+输出的内容大致如下：
+
+```
+{"rideId":123,"taxiId":2013000123,"isStart":true,"lon":-73.98036,"lat":40.730495,"psgCnt":6,"rideTime":"2013-01-01T00:01:00Z"}
+{"rideId":123,"taxiId":2013000123,"isStart":false,"lon":-73.98785,"lat":40.740902,"psgCnt":6,"rideTime":"2013-01-01T00:07:00Z"}
 ```
 停止job
 
@@ -127,54 +133,76 @@ root
 ----
 </details>
 
-## 计算每个出租车的统计信息
+## 计算行程时长
 
-计算每一辆出租车的司机替换数和服务乘客数。
+修改`pyflink/examples/ride_duration.py`文件，计算行程时长。在这个练习中，我们想计算每一次出租车行程的耗时，既行程开始事件和结束事件的时间差，单位为分钟。这意味着我们需要基于行程的 `rideId` 来连接开始事件和结束事件。
+
+这里，我们只须关注发生在纽约市，且行程开始和结束事件发生在最近2小时纽约市的行程。
 
 <details>
 <summary>点击查看提示</summary>
 
 ----
-* 用两个子查询分别来司机的替换数和服务乘客数，最红通过 `taxId` 属性来关联获得结果。
+* 过滤 `Rides` 表来分开行程开始事件和行程结束事件。
+* 使用时间窗口连接来关联行程的开始和结束时间。在JOIN时，只关联那些结束事件（当然它的开始事件已经到达）在2小时内到达的事件。
+* 请使用提供的 `timeDiff` 函数来返回两个时间戳的时间间隔（单位为毫秒）。 
+
 ----
 </details>
 
 <br>
-输出数据类似如下信息:
+输出数据类似如下：
 
 ```
-   taxiId                  shiftCnt                    psgCnt
-2013009497                         1                        26
-2013009261                         1                         8
-2013003937                         2                        27
-2013008238                         1                        30
-2013006197                         1                        12
-2013001680                         1                        29
-2013005414                         2                        10
-2013004937                         1                        16
+rideId        durationMin
+ 52693                 13
+ 46868                 24
+ 53226                 12
+ 53629                 11
+ 55651                  7
+ 43220                 31
+ 53082                 12
+ 54716                  9
+ 55125                  9
+ 57211                  4
+ 44795                 28
+ 53563                 12
 ```
 
 <details>
 <summary>点击查看答案</summary>
 
 ----
-```sql
-SELECT s.taxiId, s.shiftCnt, p.psgCnt
-FROM 
-    (SELECT taxiId, COUNT(*) AS shiftCnt
-     FROM DriverChanges
-     GROUP BY taxiId) s 
-  JOIN
-    (SELECT taxiId, SUM(psgCnt) AS psgCnt
-     FROM Rides
-     WHERE isStart
-     GROUP BY taxiId) p
-  ON s.taxiId = p.taxiId;
+```python
+    # register java udf (toAreaId)
+    st_env.register_java_function("isInNYC", "com.ververica.sql_training.udfs.IsInNYC")
+    st_env.register_java_function("timeDiff", "com.ververica.sql_training.udfs.TimeDiff")
+
+    # query
+    source_table = st_env.from_path("Rides")
+
+    left_table = source_table\
+        .where("isStart.isTrue && isInNYC(lon, lat)")\
+        .select("rideId as startRideId, rideTime as startRideTime")
+
+    right_table = source_table\
+        .where("isStart.isFalse && isInNYC(lon, lat)")\
+        .select("rideId as endRideId, rideTime as endRideTime")
+
+    left_table.join(right_table,
+                    "startRideId == endRideId && endRideTime.between(startRideTime, startRideTime + 2.hours) ")\
+        .select("startRideId as rideId, timeDiff(startRideTime, endRideTime)/60000 as durationMin")\
+        .insert_into("TempResults")
+
+    # execute
+    st_env.execute("ride_duration")
 ```
 
-第一个子查询计算每个出租车的司机替换数；第二个子查询统计每一辆出租车的乘客数。最后，外部的关联查询连接两个子查询的结果。
+这个查询在两个子查询之间做了一个时间窗口JOIN。第一个子查询 `left_table` 返回纽约市已经开始的行程记录，第二个子查询 `right_table` 返回纽约市的行程结束事件。
 
-由于两个子查询都不断产生结果，但是会受限于 `taxId` 值的总数。因此，我们可以JOIN两个子查询的结果，而不会导致state占用太大空间的问题。
+这两个表通过 `rideId` 字段来做JOIN操作。另外，`WHERE` 条件指定了开始事件和结束事件的时间限制，这确保了只会JOIN那些结束事件发生在开始事件2小时内的两次出租车行程记录。
+
+结果中的 `durationMin` 列指的是行程时长，单位为分钟。
 
 ----
 </details>
