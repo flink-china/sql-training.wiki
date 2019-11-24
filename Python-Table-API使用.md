@@ -33,8 +33,10 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 输出的内容大致如下：
 
 ```
-{"rideId":123,"taxiId":2013000123,"isStart":true,"lon":-73.98036,"lat":40.730495,"psgCnt":6,"rideTime":"2013-01-01T00:01:00Z"}
-{"rideId":123,"taxiId":2013000123,"isStart":false,"lon":-73.98785,"lat":40.740902,"psgCnt":6,"rideTime":"2013-01-01T00:07:00Z"}
+{"rideId":3321,"taxiId":2013003189,"isStart":true,"lon":-73.99606,"lat":40.725132,"psgCnt":2,"rideTime":"2013-01-01T00:11:47Z"}
+{"rideId":744,"taxiId":2013000742,"isStart":false,"lon":-73.97362,"lat":40.791283,"psgCnt":1,"rideTime":"2013-01-01T00:11:48Z"}
+{"rideId":3322,"taxiId":2013003190,"isStart":true,"lon":-73.98382,"lat":40.74381,"psgCnt":1,"rideTime":"2013-01-01T00:11:48Z"}
+{"rideId":3323,"taxiId":2013003191,"isStart":true,"lon":-74.00485,"lat":40.72102,"psgCnt":4,"rideTime":"2013-01-01T00:11:48Z"}
 ```
 停止job
 
@@ -128,6 +130,25 @@ root
         .group_by("areaId")\
         .select("areaId, count(1)")\
         .insert_into("sink")
+
+
+def register_cnt_sink(st_env):
+    st_env.connect(
+        Elasticsearch()
+            .version("6")
+            .host("elasticsearch", 9200, "http")
+            .index("area-cnts")
+            .document_type('areacnt')
+            .key_delimiter("$")) \
+        .with_schema(
+            Schema()
+                .field("areaId", DataTypes.INT())
+                .field("cnt", DataTypes.BIGINT())) \
+        .with_format(
+           Json()
+               .derive_schema()) \
+        .in_upsert_mode() \
+        .register_table_sink("sink")
 ```
 
 ----
