@@ -146,7 +146,7 @@ WHERE
 <summary>点击查看提示</summary>
 
 ----
-* 临时表的函数 `Drivers` 会列出那些在指定时间点载过客的司机。
+* Temporal表的函数 `Drivers` 会列出那些在指定时间点载过客的司机。
 ----
 </details>
 
