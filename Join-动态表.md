@@ -132,11 +132,11 @@ WHERE
 ----
 </details>
 
-## 临时表JOIN
+## Temporal JOIN
 
-一个 [临时表JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#join-with-a-temporal-table) 会连接一个流表和临时表. 一个临时表维护了表的历史记录，并且能返回指定时间戳的单行数据。对流表中的每一行记录，这个JOIN操作会在满足时间戳要求和JOIN条件的情况下，查询临时表的行数据。
+一个 [Temporal Table JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#join-with-a-temporal-table) 会连接一个流表和Temporal表. 一个Temporal表维护了表的历史记录，并且能返回指定时间戳的单行数据。对流表中的每一行记录，这个JOIN操作会在满足时间戳要求和JOIN条件的情况下，查询Temporal表的行数据。
 
-因为条件的临时性，这个JOIN操作只需要保存临时表的相关历史状态，同时不会存流表的任何状态。
+因为条件的Temporal属性，这个JOIN操作只需要保存Temporal表的相关历史状态，同时不会存流表的任何状态。
 
 ### 找出载客较多的司机
 
