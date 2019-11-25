@@ -2,7 +2,7 @@ Flink SQL 支持三种常用的方法来 JOIN 流数据：
 
 * 普通Join；
 * 时间窗口的JOIN；
-* 临时表JOIN；
+* Temporal 表JOIN；
 
 本课程将向您介绍如何使用这三种不同类型的Join。
 
@@ -187,16 +187,16 @@ GROUP BY
 HAVING SUM(r.psgCnt) >= 10;
 ```
 
-这个查询把 `Rides`表的开始事件和临时表 `Drivers` 做关联，找出那些行程开始后载过客的司机。然后，这个查询会通过 `driverId` 和15分钟窗口来分组数据，计算出每组的载客数，最后 `HAVING` 语句会过滤掉所有载客数小于10的司机。
+这个查询把 `Rides`表的开始事件和Temporal 表 `Drivers` 做关联，找出那些行程开始后载过客的司机。然后，这个查询会通过 `driverId` 和15分钟窗口来分组数据，计算出每组的载客数，最后 `HAVING` 语句会过滤掉所有载客数小于10的司机。
 
 ----
 </details>
 
 ## 普通JOIN
 
-[普通JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#regular-joins) 就是那些不带临时表的JOIN操作。
+[普通JOIN](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/joins.html#regular-joins) 就是那些不带时间属性表的JOIN操作。
 
-由于不带临时表条件了，JOIN操作的多个输入表都需要提前把数据组织好，以备查询。如果其中某个表的数据无限增长的话，这可能会是个很大问题。当然，你也可以将一个查询设置为[自动清理过期行数据](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/query_configuration.html#idle-state-retention-time)，其实就是说过了某些事件点之前的数据不会被JOIN或者更新了。
+由于不带时间属性条件了，JOIN操作的多个输入表都需要提前把数据组织好，以备查询。如果其中某个表的数据无限增长的话，这可能会是个很大问题。当然，你也可以将一个查询设置为[自动清理过期行数据](https://ci.apache.org/projects/flink/flink-docs-release-1.9/dev/table/streaming/query_configuration.html#idle-state-retention-time)，其实就是说过了某些事件点之前的数据不会被JOIN或者更新了。
 
 在多个输入表数据都是连续更新，且限制行数的情况下，普通JOIN是可以正常工作的。
 
