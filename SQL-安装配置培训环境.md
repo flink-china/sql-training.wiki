@@ -30,7 +30,7 @@ Docker Compose 环境通过一个 YAML 文件来配置。默认的文件路径�
 git clone https://github.com/flink-china/sql-training.git
 ```
 
-或者直接下载该[配置文件]((https://raw.githubusercontent.com/ververica/sql-training/master/docker-compose.yml))到本地目录。
+或者直接下载该[配置文件](https://raw.githubusercontent.com/flink-china/sql-training/master/docker-compose.yml)到本地目录。
 
 # 启动培训环境
 
