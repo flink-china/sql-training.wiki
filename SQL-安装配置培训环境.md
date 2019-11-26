@@ -43,7 +43,7 @@ git clone https://github.com/flink-china/sql-training.git
 **Note:** If you attend an on-site training, we distribute USB drives that contain all Docker images to avoid stressing the conference WiFi. Once you plugged the USB drive in, run the following command to load all Docker images into your local image store.
 
 ```
-docker load -i <PATH-TO-USB-DRIVE>/sql-training/docker-images.tar
+docker load -i /Volumes/KINGSTON/sql-training/docker-images.tar
 ```
 ----
 -->
