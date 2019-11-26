@@ -1,14 +1,3 @@
-SELECT 
-  r.rideId,
-  r.taxiId,
-  CAST(r.rideTime AS VARCHAR), 
-  d.driverId
-FROM
-  (SELECT *, PROCTIME() as proc FROM Rides) r JOIN LatestDrivers FOR SYSTEM_TIME AS OF r.proc d
-ON r.taxiId = d.taxiId; 
-
-
-
 Flink SQL 支持三种常用的方法来 JOIN 流数据：
 
 * 普通Join；
