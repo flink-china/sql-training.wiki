@@ -1,3 +1,14 @@
+SELECT 
+  r.rideId,
+  r.taxiId,
+  CAST(r.rideTime AS VARCHAR), 
+  d.driverId
+FROM
+  (SELECT *, PROCTIME() as proc FROM Rides) r JOIN LatestDrivers FOR SYSTEM_TIME AS OF r.proc d
+ON r.taxiId = d.taxiId; 
+
+
+
 Flink SQL 支持三种常用的方法来 JOIN 流数据：
 
 * 普通Join；
@@ -188,6 +199,35 @@ HAVING SUM(r.psgCnt) >= 10;
 ```
 
 这个查询把 `Rides`表的开始事件和Temporal 表 `Drivers` 做关联，找出那些行程开始后载过客的司机。然后，这个查询会通过 `driverId` 和15分钟窗口来分组数据，计算出每组的载客数，最后 `HAVING` 语句会过滤掉所有载客数小于10的司机。
+
+----
+</details>
+
+## 维表JOIN
+
+查找负责每个行程的具体出租车司机。这里提供了一张叫做LatestDrivers的维表，具体的字段如下，主要存放了当前时间下的每一个出租车的司机ID。
+
+```sql
+Flink SQL> describe LatestDrivers;
+root
+ |-- taxiId: BIGINT
+ |-- driverId: BIGINT
+```
+
+<details>
+<summary>点击查看答案</summary>
+
+----
+```sql
+SELECT 
+  r.rideId,
+  r.taxiId,
+  CAST(r.rideTime AS VARCHAR), 
+  d.driverId
+FROM
+  (SELECT *, PROCTIME() as proc FROM Rides) r JOIN LatestDrivers FOR SYSTEM_TIME AS OF r.proc d
+ON r.taxiId = d.taxiId; 
+```
 
 ----
 </details>
