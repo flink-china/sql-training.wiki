@@ -208,6 +208,9 @@ root
 
 ----
 ```sql
+-- user blink planner.
+set execution.planner=blink;
+
 SELECT 
   r.rideId,
   r.taxiId,
