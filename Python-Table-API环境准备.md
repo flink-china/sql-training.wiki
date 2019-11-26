@@ -12,19 +12,6 @@ Docker Compose 环境通过一个 YAML 文件来配置。默认的文件路径�
 git clone https://github.com/flink-china/sql-training.git
 ```
 
-注意：需要替换docker-compose.yml中的volumes路径为自己本地的路径，例如，修改为：
-
-linux:
-```
-volumns:
-  - /Users/xxx/sql-training/pyflink/examples:opt/examples
-```
-windows:
-```
-volumns:
-  - C:\Users\xxx\Downloads\sql-traning-master\pyflink\examples:opt/examples
-```
-
 # 环境验证
 
 1.拉取镜像
