@@ -19,6 +19,24 @@
 * [使用TableDescriptor来定义Source/Sink](https://ci.apache.org/projects/flink/flink-docs-master/dev/table/connect.html)
 * [Job提交命令](https://ci.apache.org/projects/flink/flink-docs-master/ops/cli.html#job-submission-examples)
 
+# Source 表
+
+## Rides
+
+我们将使用 `Rides` source 表来做所有的练习。这张表包含了 2013 年初纽约市的出租车乘坐信息。每次出租车乘坐对应 2 条事件消息记录，一条 *开始打车事件* 和一条 *结束打车事件*。
+
+`Rides` 表的 schema 如下：
+
+```
+rideId: BIGINT       // 一次打车的唯一 id (注意，Rides 一次打车对应两条消息记录)
+taxiId: BIGINT       // 出租车的唯一 id
+isStart: BOOLEAN     // flag 标识上车 (true) 或者下车 (false) 事件
+lon: FLOAT           // 上车或下车地点的精度
+lat: FLOAT           // 上车或下车地点的纬度
+rideTime: TIMESTAMP  // 上车或下车时的时间戳
+psgCnt: INT          // 打车人数
+```
+
 # 练习
 
 ## 1-流程串通，从kafka读并写到kafka
