@@ -73,7 +73,7 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 
 ## 3-将Upsert表写入Elasticsearch
 
-修改pyflink/examples/area_cnts.py文件，查询离开每个地区的行程数并将结果写入`Sink_AreaCnts`表。
+修改pyflink/examples/area_cnts.py文件，查询每个地区的行程数并将结果写入`Sink_AreaCnts`表。
 
 `Sink_AreaCnts`是一张upsert表，对应Elasticsearch中的一个索引。 由于是upsert表，`Sink_AreaCnts`可以接收新数据或者根据key更新原有的数据。
 
