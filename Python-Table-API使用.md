@@ -14,8 +14,10 @@
 
 下面的文档可能会为您的培训提供帮助：
 
-* [Build PyFlink](https://ci.apache.org/projects/flink/flink-docs-master/flinkDev/building.html) - 如何生成PyFlink安装包，并安装到本机
-
+* [Table API文档](https://ci.apache.org/projects/flink/flink-docs-master/dev/table/tableApi.html) - Table API算子及例子
+* [自定义UDF文档](https://ci.apache.org/projects/flink/flink-docs-master/dev/table/functions/udfs.html#scalar-functions) - 自定义UDF文档
+* [使用TableDescriptor来定义Source/Sink](https://ci.apache.org/projects/flink/flink-docs-master/dev/table/connect.html)
+* [Job提交命令](https://ci.apache.org/projects/flink/flink-docs-master/ops/cli.html#job-submission-examples)
 
 # 练习
 
