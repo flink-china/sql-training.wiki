@@ -66,6 +66,10 @@ docker-compose exec kafka kafka-console-consumer.sh --bootstrap-server kafka:909
 
 修改`pyflink/examples/find_ride_id.py`，找出 ride `123` 的上下车事件记录。(主体程序已写好，只需要替换脚本里的`???`即可)
 
+执行命令：
+```
+docker-compose exec jobmanager ./bin/flink run -py /opt/examples/find_ride_id.py
+```
 输出的内容大致如下：
 
 ```
